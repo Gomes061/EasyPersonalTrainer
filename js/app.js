@@ -4,9 +4,13 @@ import { toast } from './core/ui.js';
 import * as dashboard from './modules/dashboard.js';
 import * as alunos from './modules/alunos.js';
 import * as ajustes from './modules/ajustes.js';
+import * as consentimento from './modules/consentimento.js';
+import * as anamnese from './modules/anamnese.js';
+import * as avaliacoes from './modules/avaliacoes.js';
+import * as midia from './modules/midia.js';
 
 // Nova funcionalidade: crie js/modules/<nome>.js (com register()) e acrescente-o aqui.
-[dashboard, alunos, ajustes].forEach((m) => m.register());
+[dashboard, alunos, consentimento, anamnese, avaliacoes, midia, ajustes].forEach((m) => m.register());
 
 start().catch(console.error);
 protegerArmazenamento(); // pede ao sistema para não apagar os dados (melhor esforço)

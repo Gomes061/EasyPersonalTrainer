@@ -1,11 +1,11 @@
 import { APP } from '../core/config.js';
-import { exportarBackup, restaurarBackup, contarRegistros, armazenamento, protegerArmazenamento, getMeta, setMeta, versaoDoBanco } from '../core/db.js';
+import { exportarBackupZip, lerBackup, restaurarBackup, contarRegistros, armazenamento, protegerArmazenamento, getMeta, setMeta, versaoDoBanco } from '../core/db.js';
 import { registry } from '../core/registry.js';
 import { route, replace } from '../core/router.js';
 import { h, icon, hojeISO, fmtDataHora, diasDesde, confirmar, salvarArquivo, toast } from '../core/ui.js';
 
 const META_BACKUP = '_ultimoBackup'; // "_" = estado do aparelho, fora do backup
-const NOMES = { alunos: 'Alunos' }; // próximos módulos acrescentam seus nomes aqui
+const NOMES = { alunos: 'Alunos', anamneses: 'Anamneses', consentimentos: 'Consentimentos', avaliacoes: 'Avaliações físicas', testes: 'Testes funcionais', midias: 'Fotos e vídeos', arquivos: 'Arquivos guardados' }; // próximos módulos acrescentam seus nomes aqui
 
 const emModoApp = () => navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
 const linha = (rot, val) => h('div', { class: 'linha' }, h('span', { class: 'rot' }, rot), h('span', { class: 'val' }, val));
@@ -14,9 +14,9 @@ const tamanho = (b) => (b < 1024 ? `${b} B` : b < 1048576 ? `${(b / 1024).toFixe
 async function exportar(btn) {
   btn.disabled = true;
   try {
-    const backup = await exportarBackup();
-    const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
-    const r = await salvarArquivo(blob, `backup-personal-${hojeISO()}.json`);
+    btn.textContent = 'Gerando backup…';
+    const blob = await exportarBackupZip();
+    const r = await salvarArquivo(blob, `backup-personal-${hojeISO()}.zip`);
     if (r === 'cancelado') return;
     await setMeta(META_BACKUP, new Date().toISOString());
     toast(r === 'baixado' ? 'Backup baixado' : 'Backup exportado');
@@ -24,13 +24,14 @@ async function exportar(btn) {
   } catch (e) {
     console.error(e);
     toast('Não foi possível gerar o backup.', 'erro');
-  } finally { btn.disabled = false; }
+  } finally { btn.disabled = false; btn.replaceChildren(icon('share', 20), 'Exportar backup'); }
 }
 
 async function restaurar(arquivo) {
   if (!arquivo) return;
-  let backup;
-  try { backup = JSON.parse(await arquivo.text()); } catch { toast('Arquivo inválido: não é um backup.', 'erro'); return; }
+  let lido;
+  try { lido = await lerBackup(arquivo); } catch (e) { toast(e.message || 'Arquivo inválido: não é um backup.', 'erro'); return; }
+  const { backup, blobs } = lido;
   const quando = backup?.exportadoEm ? ` de ${fmtDataHora(backup.exportadoEm)}` : '';
   const ok = await confirmar({
     titulo: 'Restaurar este backup?',
@@ -39,7 +40,7 @@ async function restaurar(arquivo) {
   });
   if (!ok) return;
   try {
-    await restaurarBackup(backup);
+    await restaurarBackup(backup, blobs);
     toast('Backup restaurado');
     replace('/ajustes', true);
   } catch (e) {
@@ -50,7 +51,7 @@ async function restaurar(arquivo) {
 async function viewAjustes() {
   const [ultimo, totais, mem, versaoBanco] = await Promise.all([getMeta(META_BACKUP), contarRegistros(), armazenamento(), versaoDoBanco()]);
   const btnExportar = h('button', { class: 'btn primary block', type: 'button', onclick: (e) => exportar(e.currentTarget) }, icon('share', 20), 'Exportar backup');
-  const arquivo = h('input', { type: 'file', accept: '.json,application/json', hidden: true, onchange: async (e) => { const f = e.target.files[0]; e.target.value = ''; await restaurar(f); } });
+  const arquivo = h('input', { type: 'file', accept: '.zip,.json,application/zip,application/json', hidden: true, onchange: async (e) => { const f = e.target.files[0]; e.target.value = ''; await restaurar(f); } });
   const btnRestaurar = h('button', { class: 'btn block', type: 'button', onclick: () => arquivo.click() }, icon('download', 20), 'Restaurar de um arquivo');
 
   const registros = Object.entries(totais).map(([s, n]) => linha(NOMES[s] ?? s, String(n)));
@@ -63,7 +64,7 @@ async function viewAjustes() {
     h('h3', { class: 'sec' }, 'Backup'),
     h('div', { class: 'grupo' }, linha('Último backup', ultimo ? `${fmtDataHora(ultimo)}${diasDesde(ultimo) >= 1 ? ` (há ${diasDesde(ultimo)} dias)` : ''}` : 'Nunca'), ...registros),
     h('div', { class: 'pilha' }, btnExportar, btnRestaurar, arquivo),
-    h('p', { class: 'nota' }, 'Seus dados ficam só neste aparelho. Exporte um backup com frequência e guarde o arquivo no app Arquivos (iCloud Drive).'),
+    h('p', { class: 'nota' }, 'Seus dados ficam só neste aparelho. O backup (.zip) inclui cadastros, anamneses, avaliações, fotos e vídeos. Guarde o arquivo no app Arquivos (iCloud Drive) e exporte com frequência. Atenção: o arquivo contém dados de saúde e imagens sem criptografia; guarde-o em local seguro e não o compartilhe.'),
 
     h('h3', { class: 'sec' }, 'Armazenamento'),
     h('div', { class: 'grupo' }, ...armaz),

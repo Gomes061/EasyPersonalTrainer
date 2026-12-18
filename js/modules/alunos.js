@@ -1,6 +1,7 @@
 import { db, uid } from '../core/db.js';
 import { registry } from '../core/registry.js';
 import { route, go, replace, back } from '../core/router.js';
+import { abasPerfil } from '../core/forms.js';
 import { h, icon, norm, digitos, fmtData, fmtDataHora, idade, iniciais, corAvatar, hojeISO, confirmar, toast } from '../core/ui.js';
 
 const STORE = 'alunos';
@@ -136,6 +137,7 @@ async function viewPerfil({ params }) {
     h('div', { class: 'hero' }, avatar(a, true), h('h2', null, a.nome),
       h('div', { class: 'meta' }, badge(a.status), anos != null && h('span', null, `${anos} anos`), a.inicio && h('span', null, `Aluno desde ${fmtData(a.inicio)}`))),
     acoes.length > 0 && h('div', { class: 'acoes' }, ...acoes),
+    abasPerfil(a, 'resumo'),
     dados.length > 0 && h('div', { class: 'grupo' }, ...dados),
     bloco('Objetivo', a.objetivo), bloco('Saúde, lesões e restrições', a.saude), bloco('Observações', a.observacoes));
 
@@ -156,7 +158,7 @@ async function viewPerfil({ params }) {
 async function remover(a) {
   const ok = await confirmar({
     titulo: `Excluir ${a.nome}?`,
-    mensagem: 'Todos os dados deste aluno serão apagados deste aparelho. Esta ação não pode ser desfeita.',
+    mensagem: 'Todos os dados deste aluno (cadastro, anamnese, avaliações, fotos e vídeos) serão apagados deste aparelho. Esta ação não pode ser desfeita.',
     rotulo: 'Excluir', perigo: true,
   });
   if (!ok) return;
@@ -274,6 +276,7 @@ async function widgetRecentes() {
 
 export function register() {
   route('/alunos', viewLista);
+  registry.addProfileTab({ id: 'resumo', label: 'Resumo', order: 0, path: (id) => `/alunos/${encodeURIComponent(id)}` });
   route('/alunos/novo', viewForm); // antes de /alunos/:id
   route('/alunos/:id', viewPerfil);
   route('/alunos/:id/editar', viewForm);
