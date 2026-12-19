@@ -98,3 +98,30 @@ export function linhaAnexo(anexo, extra) {
   db.get('arquivos', anexo.id).then((r) => { if (r) a.href = urlTemp(r.blob); });
   return h('div', { class: 'row' }, icon(anexo.mime === 'application/pdf' ? 'clipboard' : 'image', 22), a, extra);
 }
+
+/* ---------- Construtor de campos por definição (etapa 3) ---------- */
+// defs: [{ k, rot, tipo: texto|area|sel|data|num|int, opcoes, vazio, ph, linhas, max, lista, dica }]
+export function camposDe(defs, v = {}) {
+  const el = {}, nodo = {};
+  for (const d of defs) {
+    const id = `f-${d.k}`, val = v[d.k] ?? '';
+    let e;
+    if (d.tipo === 'area') e = h('textarea', { id, rows: d.linhas ?? 2, placeholder: d.ph, value: val });
+    else if (d.tipo === 'sel') {
+      e = h('select', { id }, d.vazio && h('option', { value: '' }, d.vazio), ...d.opcoes.map((o) => (Array.isArray(o) ? h('option', { value: o[0] }, o[1]) : h('option', { value: o }, o))));
+      e.value = val;
+    } else if (d.tipo === 'data') e = h('input', { id, type: 'date', value: val });
+    else e = h('input', { id, type: 'text', placeholder: d.ph, maxlength: d.max, list: d.lista, value: val,
+      inputmode: d.tipo === 'int' ? 'numeric' : d.tipo === 'num' ? 'decimal' : null, autocapitalize: d.tipo === 'texto' ? 'sentences' : null });
+    el[d.k] = e;
+    nodo[d.k] = campo(d.rot, e, d.dica);
+  }
+  return { el, nodo, ler: () => Object.fromEntries(Object.entries(el).map(([k, e]) => [k, e.value.trim()])) };
+}
+
+export function inteiro(v, min, max) { // '' → null; inválido → NaN
+  const t = String(v ?? '').trim();
+  if (t === '') return null;
+  const n = Number(t);
+  return Number.isInteger(n) && n >= min && n <= max ? n : NaN;
+}

@@ -208,3 +208,38 @@ button.row:active { background: var(--linha); }
 .comp-item div { padding: 8px 10px; font-size: 13px; color: var(--sec); }
 .comp-item strong { display: block; color: var(--texto); font-size: 15px; }
 .progresso { margin: 0 0 12px; color: var(--sec); font-size: 14px; text-align: center; }
+
+/* ===== Etapa 3: periodização ===== */
+.abas { overflow-x: auto; scrollbar-width: none; }
+.abas::-webkit-scrollbar { display: none; }
+.abas a { flex: 1 0 auto; padding: 0 10px; white-space: nowrap; }
+.st-planejado { --st-bg: rgba(120, 120, 128, .18); --st-fg: var(--sec); }
+.st-andamento { --st-bg: rgba(59, 91, 219, .18); --st-fg: var(--accent); }
+.st-concluido { --st-bg: rgba(26, 127, 55, .18); --st-fg: var(--ok); }
+.st-interrompido { --st-bg: rgba(191, 135, 0, .22); --st-fg: var(--alerta); }
+.badge[class*="st-"] { background: var(--st-bg); color: var(--st-fg); }
+.badge.venc { background: rgba(217, 45, 32, .14); color: var(--danger); }
+.macro { padding: 0; overflow: hidden; }
+.macro > * { margin-left: 14px; margin-right: 14px; }
+.macro > .macro-cab { margin: 0; padding: 12px 14px; display: flex; align-items: center; gap: 10px; color: inherit; text-decoration: none; }
+.macro > :last-child { margin-bottom: 14px; }
+.trilho { position: relative; height: 40px; margin-top: 0; margin-bottom: 8px; background: rgba(120, 120, 128, .1); border-radius: 8px; }
+.seg { position: absolute; top: 3px; bottom: 3px; display: flex; align-items: center; padding: 0 6px; border: 1.5px solid transparent; border-radius: 6px; background: var(--st-bg); color: var(--st-fg); font-size: 12px; font-weight: 600; overflow: hidden; white-space: nowrap; text-decoration: none; }
+.seg span { overflow: hidden; text-overflow: ellipsis; }
+.seg.atual, .cel.atual { border-color: var(--accent); }
+.trilho .hoje { position: absolute; top: -3px; bottom: -3px; width: 2px; border-radius: 1px; background: var(--danger); }
+.meso { padding: 8px 0 4px; border-top: .5px solid var(--linha); }
+.meso-cab { display: flex; align-items: center; gap: 8px; min-height: 44px; color: inherit; text-decoration: none; }
+.semanas { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 6px; }
+.cel { display: grid; place-items: center; min-width: 44px; min-height: 44px; padding: 0 8px; border: 2px solid transparent; border-radius: 10px; background: var(--st-bg); color: var(--st-fg); font-size: 13px; font-weight: 600; text-decoration: none; }
+.legenda { display: flex; flex-wrap: wrap; gap: 6px 12px; margin: 0 0 12px; color: var(--sec); font-size: 12px; }
+.legenda i { display: inline-block; width: 10px; height: 10px; margin-right: 4px; border-radius: 3px; background: var(--st-bg); border: 1px solid var(--st-fg); }
+.semana-dia { display: grid; grid-template-columns: 112px 1fr; align-items: center; gap: 10px; margin-bottom: 8px; }
+.semana-dia .campo { margin: 0; }
+.semana-dia label { color: var(--texto); font-size: 15px; }
+.tabela.quebra td { white-space: normal; min-width: 150px; text-align: left; vertical-align: top; }
+.tabela.quebra td:first-child { min-width: 96px; }
+.tabela.quebra th { text-align: left; }
+.row .icon-btn { min-width: 44px; }
+.trilha { margin: 0 0 12px; color: var(--sec); font-size: 13px; }
+.trilha a { color: var(--accent); text-decoration: none; }

@@ -18,6 +18,12 @@ const MIGRATIONS = [
       db.createObjectStore(nome, { keyPath: 'id' }).createIndex('alunoId', 'alunoId');
     }
   },
+  // v3 (etapa 3): periodização. Planejado apenas; a execução (etapa 4) referenciará sessoes/prescricoes por id.
+  (db) => {
+    for (const nome of ['planejamentos', 'ciclos', 'sessoes', 'prescricoes']) {
+      db.createObjectStore(nome, { keyPath: 'id' }).createIndex('alunoId', 'alunoId');
+    }
+  },
 ];
 
 // Chaves de "meta" iniciadas por "_" são estado local do aparelho e ficam fora do backup.

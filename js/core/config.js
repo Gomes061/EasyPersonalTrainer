@@ -1,1 +1,1 @@
-export const APP = { id: 'personal-trainer-app', nome: 'Personal', versao: '0.2.0' };
+export const APP = { id: 'personal-trainer-app', nome: 'Personal', versao: '0.3.0' };
