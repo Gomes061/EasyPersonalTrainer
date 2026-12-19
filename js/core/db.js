@@ -24,6 +24,12 @@ const MIGRATIONS = [
       db.createObjectStore(nome, { keyPath: 'id' }).createIndex('alunoId', 'alunoId');
     }
   },
+  // v4 (etapa 4): treinos realizados. Ficam separados do planejamento (guardam um retrato do que foi prescrito).
+  (db) => {
+    for (const nome of ['treinos', 'treinoExercicios', 'series']) {
+      db.createObjectStore(nome, { keyPath: 'id' }).createIndex('alunoId', 'alunoId');
+    }
+  },
 ];
 
 // Chaves de "meta" iniciadas por "_" são estado local do aparelho e ficam fora do backup.
@@ -66,7 +72,7 @@ export const db = {
   porIndice: (s, idx, chave) => tx(s, 'readonly', (t) => t.objectStore(s).index(idx).getAll(chave)),
   // pares: [[store, valor]] / [[store, chave]] — gravados ou removidos na MESMA transação
   putMany: (pares) => tx([...new Set(pares.map(([s]) => s))], 'readwrite', (t) => { for (const [s, v] of pares) t.objectStore(s).put(v); }),
-  removeMany: (pares) => tx([...new Set(pares.map(([s]) => s))], 'readwrite', (t) => { for (const [s, k] of pares) t.objectStore(s).delete(k); }),
+  removeMany: (pares) => !pares.length ? Promise.resolve() : tx([...new Set(pares.map(([s]) => s))], 'readwrite', (t) => { for (const [s, k] of pares) t.objectStore(s).delete(k); }),
   removePorAluno: (stores, id) => tx(stores, 'readwrite', (t) => {
     for (const s of stores) {
       const os = t.objectStore(s);

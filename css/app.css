@@ -243,3 +243,42 @@ button.row:active { background: var(--linha); }
 .row .icon-btn { min-width: 44px; }
 .trilha { margin: 0 0 12px; color: var(--sec); font-size: 13px; }
 .trilha a { color: var(--accent); text-decoration: none; }
+
+/* ===== Etapa 4: registro de treinos ===== */
+.btn.grande { min-height: 56px; font-size: 18px; font-weight: 600; }
+.ex { border: 1px solid transparent; }
+.ex[open] { border-color: var(--accent); }
+.ex .badge { flex: none; }
+.serie { display: grid; grid-template-columns: 28px 1fr 1.3fr 1fr; gap: 8px; align-items: center; margin: 0 0 4px; }
+.serie .n { color: var(--sec); font-weight: 600; text-align: center; }
+.serie input, .tabela-in { width: 100%; min-height: 48px; padding: 0 4px; border: 1px solid var(--linha); border-radius: 10px; background: var(--card); color: var(--texto); font-size: 18px; text-align: center; }
+.serie input:disabled { opacity: .45; }
+.serie input[aria-invalid="true"] { border-color: var(--danger); }
+.serie-cab { display: grid; grid-template-columns: 28px 1fr 1.3fr 1fr; gap: 8px; margin: 12px 0 4px; color: var(--sec); font-size: 12px; font-weight: 600; text-align: center; }
+.serie-acoes { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px 36px; }
+.serie-acoes .mini { min-height: 44px; padding: 0 12px; border: 1px solid var(--linha); border-radius: 10px; background: none; color: var(--texto); font-size: 14px; display: inline-flex; align-items: center; gap: 6px; }
+.serie-acoes .mini[aria-pressed="true"] { background: var(--accent-bg); border-color: var(--accent-bg); color: #fff; }
+.serie-acoes .obs { flex: 1 1 100%; min-height: 44px; padding: 0 10px; border: 1px solid var(--linha); border-radius: 10px; background: var(--card); color: var(--texto); font-size: 16px; }
+.ref { margin: 10px 0; padding: 10px 12px; border-radius: 10px; background: rgba(120, 120, 128, .12); font-size: 14px; }
+.ref b { display: block; margin-bottom: 4px; }
+.ref div { padding: 2px 0; }
+.ex-barra { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.ex-barra .mini { min-height: 44px; min-width: 44px; padding: 0 12px; border: 1px solid var(--linha); border-radius: 10px; background: none; color: var(--texto); display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: 14px; }
+.ex-barra .mini.perigo { color: var(--danger); }
+.salvo { color: var(--ok); font-size: 12px; min-height: 16px; }
+.cartao-topo { position: sticky; top: 0; z-index: 2; }
+.graf { display: block; width: 100%; height: auto; margin: 6px 0; }
+.graf text { fill: var(--sec); font-size: 10px; }
+.graf .eixo { stroke: var(--linha); stroke-width: 1; }
+.graf .l1 { stroke: var(--accent); fill: none; stroke-width: 2; }
+.graf .l2 { stroke: var(--ok); fill: none; stroke-width: 2; stroke-dasharray: 5 3; }
+.graf .p1 { fill: var(--accent); }
+.graf .p2 { fill: var(--ok); }
+.graf .barra { fill: var(--accent); opacity: .85; }
+.leg-graf { display: flex; flex-wrap: wrap; gap: 4px 14px; color: var(--sec); font-size: 12px; }
+.leg-graf i { display: inline-block; width: 14px; height: 3px; margin-right: 5px; vertical-align: middle; background: var(--accent); }
+.leg-graf i.v { background: var(--ok); }
+.insuf { padding: 12px; border-radius: 10px; background: var(--warn-bg); border: 1px solid var(--warn-borda); font-size: 14px; }
+.tabela td.vazio-c { color: var(--sec); }
+.tabela.centro td, .tabela.centro th { text-align: center; }
+.tabela.centro :is(th, td):first-child { text-align: left; }

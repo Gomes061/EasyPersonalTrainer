@@ -5,7 +5,7 @@ import { route, replace } from '../core/router.js';
 import { h, icon, hojeISO, fmtDataHora, diasDesde, confirmar, salvarArquivo, toast } from '../core/ui.js';
 
 const META_BACKUP = '_ultimoBackup'; // "_" = estado do aparelho, fora do backup
-const NOMES = { alunos: 'Alunos', anamneses: 'Anamneses', consentimentos: 'Consentimentos', avaliacoes: 'Avaliações físicas', testes: 'Testes funcionais', midias: 'Fotos e vídeos', arquivos: 'Arquivos guardados', planejamentos: 'Planejamentos', ciclos: 'Ciclos', sessoes: 'Sessões planejadas', prescricoes: 'Exercícios planejados' }; // próximos módulos acrescentam seus nomes aqui
+const NOMES = { alunos: 'Alunos', anamneses: 'Anamneses', consentimentos: 'Consentimentos', avaliacoes: 'Avaliações físicas', testes: 'Testes funcionais', midias: 'Fotos e vídeos', arquivos: 'Arquivos guardados', planejamentos: 'Planejamentos', ciclos: 'Ciclos', sessoes: 'Sessões planejadas', prescricoes: 'Exercícios planejados', treinos: 'Treinos realizados', treinoExercicios: 'Exercícios registrados', series: 'Séries registradas' }; // próximos módulos acrescentam seus nomes aqui
 
 const emModoApp = () => navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
 const linha = (rot, val) => h('div', { class: 'linha' }, h('span', { class: 'rot' }, rot), h('span', { class: 'val' }, val));

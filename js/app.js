@@ -10,9 +10,12 @@ import * as avaliacoes from './modules/avaliacoes.js';
 import * as midia from './modules/midia.js';
 import * as periodizacao from './modules/periodizacao.js';
 import * as ciclos from './modules/ciclos.js';
+import * as treino from './modules/treino.js';
+import * as historico from './modules/historico.js';
+import * as evolucao from './modules/evolucao.js';
 
 // Nova funcionalidade: crie js/modules/<nome>.js (com register()) e acrescente-o aqui.
-[dashboard, alunos, consentimento, anamnese, avaliacoes, midia, periodizacao, ciclos, ajustes].forEach((m) => m.register());
+[dashboard, alunos, consentimento, anamnese, avaliacoes, midia, periodizacao, ciclos, treino, historico, evolucao, ajustes].forEach((m) => m.register());
 
 start().catch(console.error);
 protegerArmazenamento(); // pede ao sistema para não apagar os dados (melhor esforço)

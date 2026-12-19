@@ -31,6 +31,7 @@ async function contexto(params) {
   if (!a) return { erro: alunoAusente() };
   const d = await carregar(a.id, params.pid);
   if (!d) return { erro: registroAusente(rotaP(params.id)) };
+  d.treinos = (await db.porIndice('treinos', 'alunoId', a.id)).filter((t) => t.status === 'finalizado'); // só leitura: realizações da etapa 4
   return { a, d };
 }
 
@@ -143,7 +144,7 @@ function blocoSessoes(a, d, micro) {
   return h('section', null,
     h('div', { class: 'cab-sec' }, h('h3', { class: 'sec' }, `Sessões · ${ses.length}`), h('a', { href: hrefP(a.id, `/${enc(d.plano.id)}/sessao/nova/${enc(micro.id)}`) }, 'Nova sessão')),
     ses.length ? h('div', { class: 'grupo' }, ...ses.map((s, i) => linhaAcao(hrefP(a.id, `/${enc(d.plano.id)}/sessao/${enc(s.id)}`), `${s.ordem ?? i + 1}. ${s.nome}`,
-      [s.objetivo, s.grupos, `${d.prescs.filter((x) => x.sessaoId === s.id).length} exercício(s)`].filter(cheio).join(' · '),
+      [s.objetivo, s.grupos, `${d.prescs.filter((x) => x.sessaoId === s.id).length} exercício(s)`, (d.treinos ?? []).some((t) => t.sessaoId === s.id) && `✓ realizada ${(d.treinos).filter((t) => t.sessaoId === s.id).length}×`].filter(cheio).join(' · '),
       botao('up', 'Subir', () => mover('sessoes', ses, s.id, -1)), botao('down', 'Descer', () => mover('sessoes', ses, s.id, 1)), botao('copy', 'Duplicar sessão', () => duplicar(s)))))
       : h('p', { class: 'nota', style: 'margin:0 16px 20px' }, 'Exemplos: Treinamento A — Membros inferiores; B — Membros superiores; C — Corpo inteiro.'));
 }
@@ -210,6 +211,7 @@ async function viewSessao({ params }) {
   const micro = d.ciclos.find((c) => c.id === s.cicloId), pid = d.plano.id;
   const irmas = d.sessoes.filter((x) => x.cicloId === s.cicloId).sort(ordN);
   const px = d.prescs.filter((x) => x.sessaoId === s.id).sort(ordN);
+  const realiz = (d.treinos ?? []).filter((t) => t.sessaoId === s.id).sort((x, y) => y.data.localeCompare(x.data));
   const diasUsados = DIAS.filter((_, i) => micro?.dias?.[i] === s.id);
   const voltar = micro ? rotaP(a.id, `/${enc(pid)}/ciclo/${enc(micro.id)}`) : rotaP(a.id, `/${enc(pid)}`);
 
@@ -238,8 +240,11 @@ async function viewSessao({ params }) {
       h('div', { class: 'cab-sec' }, h('h3', { class: 'sec' }, `Exercícios planejados · ${px.length}`), h('a', { href: hrefP(a.id, `/${enc(pid)}/sessao/${enc(s.id)}/ex/novo`) }, 'Adicionar')),
       px.length ? h('div', { class: 'grupo' }, ...px.map((x) => linhaAcao(hrefP(a.id, `/${enc(pid)}/sessao/${enc(s.id)}/ex/${enc(x.id)}`), `${x.ordem ?? ''}. ${x.exercicio}`, resumoPresc(x),
         botao('up', 'Subir', () => mover('prescricoes', px, x.id, -1)), botao('down', 'Descer', () => mover('prescricoes', px, x.id, 1)))))
-        : h('p', { class: 'nota', style: 'margin:0 16px 20px' }, 'Nenhum exercício. Os parâmetros são o que foi PRESCRITO; o realizado será registrado na próxima etapa.'),
+        : h('p', { class: 'nota', style: 'margin:0 16px 20px' }, 'Nenhum exercício. Os parâmetros são o que foi PRESCRITO; o realizado é registrado na aba Treinamento.'),
       px.length > 0 && h('p', { class: 'nota' }, 'Valores planejados, não o que o aluno executou.'),
+      h('h3', { class: 'sec' }, `Realizações · ${realiz.length}`),
+      realiz.length ? h('div', { class: 'grupo' }, ...realiz.map((t) => h('a', { class: 'row', href: `#${rotaAluno(a.id, `/treino/detalhe/${enc(t.id)}`)}` }, h('div', { class: 'row-main' }, h('div', { class: 'row-title' }, fmtData(t.data)), h('div', { class: 'row-sub' }, `${t.duracaoMin ? `${t.duracaoMin} min · ` : ''}registrada na aba Treinamento`)), h('span', { class: 'chev' }, icon('chevron', 20)))))
+        : h('p', { class: 'nota', style: 'margin:0 16px 20px' }, 'Ainda não realizada. O status do planejamento só muda por decisão sua.'),
       h('div', { class: 'pilha' },
         h('button', { class: 'btn block', type: 'button', onclick: duplicar }, icon('copy', 18), 'Duplicar sessão'),
         h('button', { class: 'btn block perigo', type: 'button', onclick: excluir }, 'Excluir sessão'))),
