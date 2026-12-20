@@ -111,6 +111,7 @@ export function camposDe(defs, v = {}) {
       e = h('select', { id }, d.vazio && h('option', { value: '' }, d.vazio), ...d.opcoes.map((o) => (Array.isArray(o) ? h('option', { value: o[0] }, o[1]) : h('option', { value: o }, o))));
       e.value = val;
     } else if (d.tipo === 'data') e = h('input', { id, type: 'date', value: val });
+    else if (d.tipo === 'hora') e = h('input', { id, type: 'time', value: val });
     else e = h('input', { id, type: 'text', placeholder: d.ph, maxlength: d.max, list: d.lista, value: val,
       inputmode: d.tipo === 'int' ? 'numeric' : d.tipo === 'num' ? 'decimal' : null, autocapitalize: d.tipo === 'texto' ? 'sentences' : null });
     el[d.k] = e;

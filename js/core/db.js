@@ -31,6 +31,7 @@ const MIGRATIONS = [
     }
   },
   (db) => { db.createObjectStore('financeiro', { keyPath: 'id' }).createIndex('alunoId', 'alunoId'); }, // receitas (com pagamentos) e despesas
+  (db) => { db.createObjectStore('agenda', { keyPath: 'id' }).createIndex('alunoId', 'alunoId'); }, // agendamentos de atendimentos
 ];
 
 // Chaves de "meta" iniciadas por "_" são estado local do aparelho e ficam fora do backup.

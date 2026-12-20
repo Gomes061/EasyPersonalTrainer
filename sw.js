@@ -1,13 +1,13 @@
 // Service worker: deixa o app funcionar offline (cache primeiro).
 // A cada nova entrega: aumente VERSAO e acrescente novos arquivos em ARQUIVOS.
-const VERSAO = 'v5';
+const VERSAO = 'v6';
 const CACHE = `personal-${VERSAO}`;
 const ARQUIVOS = [
   './', 'index.html', 'manifest.webmanifest', 'css/app.css',
   'js/app.js',
   'js/core/config.js', 'js/core/db.js', 'js/core/registry.js', 'js/core/router.js', 'js/core/ui.js', 'js/core/zip.js', 'js/core/forms.js',
   'js/modules/dashboard.js', 'js/modules/alunos.js', 'js/modules/ajustes.js',
-  'js/modules/consentimento.js', 'js/modules/anamnese.js', 'js/modules/avaliacoes.js', 'js/modules/midia.js', 'js/modules/periodizacao.js', 'js/modules/ciclos.js', 'js/modules/treino.js', 'js/modules/historico.js', 'js/modules/evolucao.js', 'js/modules/financeiro.js', 'js/modules/relatorios.js', 'js/core/seguranca.js',
+  'js/modules/consentimento.js', 'js/modules/anamnese.js', 'js/modules/avaliacoes.js', 'js/modules/midia.js', 'js/modules/periodizacao.js', 'js/modules/ciclos.js', 'js/modules/treino.js', 'js/modules/historico.js', 'js/modules/evolucao.js', 'js/modules/financeiro.js', 'js/modules/relatorios.js', 'js/core/seguranca.js', 'js/modules/agenda.js', 'js/modules/atencao.js',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png',
 ];
 

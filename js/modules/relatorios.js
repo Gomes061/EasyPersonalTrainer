@@ -1,6 +1,6 @@
 /* Relatórios individuais e gerais. Tudo é calculado no aparelho; "Exportar PDF" usa a impressão do sistema
    (no iPhone: Compartilhar → Salvar em Arquivos / Imprimir → PDF). Nenhum dado sai do aparelho. */
-import { db } from '../core/db.js';
+import { db, getMeta } from '../core/db.js';
 import { route } from '../core/router.js';
 import { h, icon, norm, hojeISO, fmtData, fmtDataHora, idade } from '../core/ui.js';
 import { campo, fmtNum, enc, rotaAluno } from '../core/forms.js';
@@ -102,6 +102,7 @@ async function secGeral(alunos, alunoId, de, ate) {
 
 /* ---------- Tela ---------- */
 async function view({ params }) {
+  const prof = (await getMeta('profissional')) ?? {};
   const alunos = (await db.getAll('alunos')).sort((x, y) => x.nome.localeCompare(y.nome, 'pt-BR', { sensitivity: 'base' }));
   const selTipo = h('select', { id: 'r-tipo' }, ...TIPOS.map(([v, r]) => h('option', { value: v }, r)));
   const selAluno = h('select', { id: 'r-aluno' }, h('option', { value: 'todos' }, 'Todos os alunos'), ...alunos.map((a) => h('option', { value: a.id }, a.nome)));
@@ -119,7 +120,7 @@ async function view({ params }) {
   let tk = 0;
   async function gerar() {
     const meu = ++tk, tipo = selTipo.value, id = selAluno.value, a = alunos.find((x) => x.id === id), d0 = de.value, a0 = ate.value;
-    const cab = h('div', null, h('h2', null, TIPOS.find(([v]) => v === tipo)[1]), h('div', { class: 'meta-rel' }, tipo === 'geral' ? (a ? `Aluno: ${a.nome}` : 'Todos os alunos') : a ? `Aluno: ${a.nome}${a.nascimento ? ` · ${idade(a.nascimento)} anos` : ''}` : ''),
+    const cab = h('div', null, prof.nome && h('div', { class: 'meta-rel', style: 'font-weight:600' }, `${prof.nome}${prof.cref ? ` · CREF ${prof.cref}` : ''}`), h('h2', null, TIPOS.find(([v]) => v === tipo)[1]), h('div', { class: 'meta-rel' }, tipo === 'geral' ? (a ? `Aluno: ${a.nome}` : 'Todos os alunos') : a ? `Aluno: ${a.nome}${a.nascimento ? ` · ${idade(a.nascimento)} anos` : ''}` : ''),
       h('div', { class: 'meta-rel' }, `Período: ${d0 || a0 ? `${d0 ? fmtData(d0) : 'início'} a ${a0 ? fmtData(a0) : 'hoje'}` : 'todo o histórico'} · gerado em ${fmtDataHora(new Date().toISOString())}`));
     let corpo;
     if (tipo !== 'geral' && !a) corpo = [vazio('Selecione um aluno.')];

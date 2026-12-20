@@ -132,6 +132,30 @@ async function viewMain({ params }) {
 
 const serieVazia = (alunoId, treinoId, exercicioId, numero) => ({ id: uid(), alunoId, treinoId, exercicioId, numero, reps: null, carga: null, semCarga: false, rpe: null, obs: '', criadoEm: agoraIso(), atualizadoEm: agoraIso() });
 
+/* ---------- Cronômetro de descanso (barra fixa na tela de registro) ---------- */
+let tFim = 0, tCtx = null, tIv = null, tEl = null;
+function apito() {
+  try { const o = tCtx.createOscillator(), g = tCtx.createGain(); o.connect(g); g.connect(tCtx.destination); o.frequency.value = 880; g.gain.value = 0.25; o.start(); o.stop(tCtx.currentTime + 0.5); } catch { /* sem áudio */ }
+  navigator.vibrate?.([200, 100, 200]);
+}
+function cronometro() {
+  if (tEl?.isConnected) return;
+  const vis = h('span', { class: 't-vis', 'aria-live': 'polite' }, 'Descanso');
+  const mm = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  const parar = () => { tFim = 0; vis.textContent = 'Descanso'; tEl.classList.remove('fim'); };
+  const iniciar = (s) => { try { tCtx ??= new (window.AudioContext || window.webkitAudioContext)(); tCtx.resume(); } catch { /* sem áudio */ } tFim = Date.now() + s * 1000; tEl.classList.remove('fim'); };
+  tEl = h('div', { class: 'timer', role: 'group', 'aria-label': 'Cronômetro de descanso' }, vis, ...[60, 90, 120].map((s) => h('button', { class: 'mini', type: 'button', onclick: () => iniciar(s) }, mm(s))), h('button', { class: 'mini', type: 'button', 'aria-label': 'Parar cronômetro', onclick: parar }, '✕'));
+  document.body.append(tEl); document.body.classList.add('com-timer');
+  const limpar = () => { if (/\/treino\/sessao\/[^/]+$/.test(location.hash)) return; clearInterval(tIv); tEl.remove(); document.body.classList.remove('com-timer'); tFim = 0; window.removeEventListener('hashchange', limpar); };
+  window.addEventListener('hashchange', limpar);
+  clearInterval(tIv);
+  tIv = setInterval(() => {
+    if (!tFim) return;
+    const r = Math.ceil((tFim - Date.now()) / 1000);
+    if (r > 0) vis.textContent = mm(r); else { tFim = 0; vis.textContent = 'Descanso concluído'; tEl.classList.add('fim'); apito(); }
+  }, 250);
+}
+
 /* ---------- Tela de registro (sessão) ---------- */
 async function viewSessao({ params }) {
   const a = await buscarAluno(params.id);
@@ -303,6 +327,7 @@ async function viewSessao({ params }) {
   };
 
   desenharTopo();
+  if (!fin()) cronometro();
   const corrigindo = fin() && h('div', { class: 'cartao aviso' }, h('p', null, 'Sessão finalizada. Qualquer alteração fica registrada na lista de correções; o registro original não é apagado em silêncio.'), h('a', { class: 'btn pequeno', href: hrefT(a.id, `/detalhe/${enc(treino.id)}`) }, 'Ver resumo'));
   return {
     title: fin() ? 'Corrigir registro' : 'Treino', back: fin() ? rotaT(a.id, `/detalhe/${enc(treino.id)}`) : rotaT(a.id), tab: 'alunos', hideTabs: true,

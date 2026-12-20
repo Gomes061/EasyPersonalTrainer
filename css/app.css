@@ -330,3 +330,21 @@ button.row:active { background: var(--linha); }
 }
 .barra.tres { flex-wrap: wrap; } .barra.tres > :last-child { flex-basis: 100%; }
 .dupla > * { min-width: 0; } .dupla input[type="date"] { min-width: 0; width: 100%; }
+
+/* ---- Etapa 6: agenda, cronômetro, atenção ---- */
+.semana { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-bottom: 12px; }
+.semana .dia { min-height: 62px; padding: 4px 0; border: 0; border-radius: 12px; background: var(--card); color: var(--texto); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 11px; text-transform: uppercase; cursor: pointer; }
+.semana .dia b { font-size: 17px; } .semana .dia i { width: 6px; height: 6px; border-radius: 50%; background: transparent; } .semana .dia i.on { background: var(--accent); }
+.semana .dia.hoje b { color: var(--accent); } .semana .dia.sel { background: var(--accent); color: #fff; } .semana .dia.sel b, .semana .dia.sel.hoje b { color: #fff; } .semana .dia.sel i.on { background: #fff; }
+.cartao.ag { padding: 12px; margin-bottom: 10px; }
+.ag-topo { display: flex; align-items: center; gap: 12px; }
+.ag-hora { display: flex; flex-direction: column; min-width: 48px; font-size: 18px; font-weight: 700; } .ag-hora small { color: var(--sec); font-size: 12px; font-weight: 500; }
+.ag-topo .row-title { display: block; text-decoration: none; color: var(--texto); }
+.ag-acoes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.ag-acoes .mini { min-height: 44px; padding: 0 14px; border: 0; border-radius: 10px; background: var(--bg); color: var(--accent); font-size: 15px; display: inline-flex; align-items: center; gap: 6px; text-decoration: none; }
+.ag-acoes .mini.ok { background: var(--accent); color: #fff; }
+.timer { position: fixed; left: 12px; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 40; display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 16px; background: var(--card); box-shadow: 0 4px 18px rgba(0, 0, 0, .22); }
+.timer .t-vis { flex: 1; font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.timer .mini { min-width: 52px; min-height: 44px; border: 0; border-radius: 10px; background: var(--bg); color: var(--accent); font-size: 15px; font-weight: 600; }
+.timer.fim { background: var(--accent); } .timer.fim .t-vis { color: #fff; }
+body.com-timer .page { padding-bottom: 96px; }

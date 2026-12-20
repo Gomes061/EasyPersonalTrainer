@@ -4,9 +4,10 @@ import { registry } from '../core/registry.js';
 import { temPin, definirPin, removerPin, conferirPin, pinValido, pedir, cifrar, decifrar, ehCifrado, apagarTudo } from '../core/seguranca.js';
 import { route, replace } from '../core/router.js';
 import { h, icon, hojeISO, fmtDataHora, diasDesde, confirmar, salvarArquivo, toast } from '../core/ui.js';
+import { campo } from '../core/forms.js';
 
 const META_BACKUP = '_ultimoBackup'; // "_" = estado do aparelho, fora do backup
-const NOMES = { alunos: 'Alunos', anamneses: 'Anamneses', consentimentos: 'Consentimentos', avaliacoes: 'Avaliações físicas', testes: 'Testes funcionais', midias: 'Fotos e vídeos', arquivos: 'Arquivos guardados', planejamentos: 'Planejamentos', ciclos: 'Ciclos', sessoes: 'Sessões planejadas', prescricoes: 'Exercícios planejados', treinos: 'Treinos realizados', treinoExercicios: 'Exercícios registrados', series: 'Séries registradas', financeiro: 'Lançamentos financeiros' }; // próximos módulos acrescentam seus nomes aqui
+const NOMES = { alunos: 'Alunos', anamneses: 'Anamneses', consentimentos: 'Consentimentos', avaliacoes: 'Avaliações físicas', testes: 'Testes funcionais', midias: 'Fotos e vídeos', arquivos: 'Arquivos guardados', planejamentos: 'Planejamentos', ciclos: 'Ciclos', sessoes: 'Sessões planejadas', prescricoes: 'Exercícios planejados', treinos: 'Treinos realizados', treinoExercicios: 'Exercícios registrados', series: 'Séries registradas', financeiro: 'Lançamentos financeiros', agenda: 'Agendamentos' }; // próximos módulos acrescentam seus nomes aqui
 
 const emModoApp = () => navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
 const linha = (rot, val) => h('div', { class: 'linha' }, h('span', { class: 'rot' }, rot), h('span', { class: 'val' }, val));
@@ -65,6 +66,8 @@ async function restaurar(arquivo) {
 
 async function viewAjustes() {
   const [ultimo, totais, mem, versaoBanco, pin] = await Promise.all([getMeta(META_BACKUP), contarRegistros(), armazenamento(), versaoDoBanco(), temPin()]);
+  const prof = (await getMeta('profissional')) ?? {};
+  const nomeProf = h('input', { type: 'text', maxlength: 80, value: prof.nome ?? '', placeholder: 'Nome completo' }), crefProf = h('input', { type: 'text', maxlength: 20, value: prof.cref ?? '', placeholder: '000000-G/UF' });
   const pinCampo = (id, rot) => ({ id, rot, modo: 'numeric', max: 8, validar: (v) => (pinValido(v) ? '' : 'Use de 4 a 8 números.') });
   const alterarPin = async () => {
     if (pin) { const a = await pedir({ titulo: 'PIN atual', campos: [{ id: 'a', rot: 'PIN atual', modo: 'numeric', max: 8 }], rotulo: 'Continuar' }); if (!a) return; if (!(await conferirPin(a.a))) { toast('PIN incorreto.', 'erro'); return; } }
@@ -97,6 +100,9 @@ async function viewAjustes() {
     h('div', { class: 'pilha' }, btnExportar, btnCifrado, btnRestaurar, arquivo),
     h('p', { class: 'nota' }, 'Seus dados ficam só neste aparelho. O backup inclui cadastros, anamneses, avaliações, treinos, financeiro, fotos e vídeos. Guarde o arquivo no app Arquivos (iCloud Drive) e exporte com frequência (recomendado: semanalmente e antes de atualizar o app). O backup comum (.zip) NÃO é criptografado e contém dados de saúde; prefira o criptografado (.ptbak), protegido por senha.'),
 
+    h('h3', { class: 'sec' }, 'Profissional'),
+    h('div', { class: 'cartao' }, h('p', { class: 'nota', style: 'margin:0 0 8px' }, 'Aparece no cabeçalho dos relatórios.'), campo('Seu nome', nomeProf), campo('CREF', crefProf),
+      h('button', { class: 'btn block', type: 'button', onclick: async () => { await setMeta('profissional', { nome: nomeProf.value.trim(), cref: crefProf.value.trim() }); toast('Dados salvos'); } }, 'Salvar')),
     h('h3', { class: 'sec' }, 'Segurança e privacidade'),
     h('div', { class: 'grupo' }, linha('Bloqueio por PIN', pin ? 'Ativado' : 'Desativado')),
     h('div', { class: 'pilha' }, h('button', { class: 'btn block', type: 'button', onclick: alterarPin }, icon('lock', 20), pin ? 'Alterar PIN' : 'Ativar bloqueio por PIN'), pin && h('button', { class: 'btn block', type: 'button', onclick: desativarPin }, 'Desativar PIN'),

@@ -58,7 +58,7 @@ function maskTel(v) {
   return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
 }
 
-function linkWhats(tel) {
+export function linkWhats(tel) {
   let d = digitos(tel);
   if (d.length <= 11) d = `55${d}`;
   return `https://wa.me/${d}`;

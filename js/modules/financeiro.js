@@ -4,7 +4,8 @@
 import { db, uid } from '../core/db.js';
 import { registry } from '../core/registry.js';
 import { route, back, replace, go } from '../core/router.js';
-import { h, icon, hojeISO, fmtData, confirmar, toast } from '../core/ui.js';
+import { h, icon, hojeISO, fmtData, confirmar, toast, digitos } from '../core/ui.js';
+import { linkWhats } from './alunos.js';
 import { campo, numero, fmtNum, emTexto, cheio, enc, dado, topoAluno, rotaAluno, buscarAluno, alunoAusente, registroAusente, inteiro } from '../core/forms.js';
 import { paginaForm, dupla } from './periodizacao.js';
 import { grafico } from './evolucao.js';
@@ -136,13 +137,13 @@ async function viewFormReceita({ params }) {
     { k: 'descricao', rot: 'Descrição *', tipo: 'texto', max: 100, ph: 'Ex.: Mensalidade dezembro' },
     { k: 'categoria', rot: 'Tipo de cobrança', tipo: 'sel', opcoes: Object.entries(TIPOS_COB) }, { k: 'servico', rot: 'Atendimento', tipo: 'sel', opcoes: Object.entries(SERVICOS) },
     { k: 'valor', rot: 'Valor (R$) *', tipo: 'num', ph: '0,00' }, { k: 'desconto', rot: 'Desconto (R$)', tipo: 'num', ph: '0,00' },
-    { k: 'vencimento', rot: 'Vencimento *', tipo: 'data' },
+    { k: 'vencimento', rot: 'Vencimento *', tipo: 'data' }, { k: 'aulas', rot: 'Aulas incluídas (pacote)', tipo: 'int', ph: 'Opcional', dica: 'Para pacotes de aulas: o saldo aparece na aba Financeiro do aluno.' },
     ...(editando ? [] : [{ k: 'parcelas', rot: 'Repetir por quantos meses', tipo: 'int', ph: '1', dica: 'Para mensalidades: cria uma cobrança por mês, com vencimentos mensais.' }]),
     { k: 'obs', rot: 'Observações', tipo: 'area' }];
   const { pagina } = paginaForm({
     title: editando ? 'Editar receita' : 'Nova receita', voltar, defs,
-    valores: { alunoId: aid, descricao: base?.descricao ?? '', categoria: base?.categoria ?? 'mensalidade', servico: base?.servico ?? 'presencial', valor: emTexto(base?.valor), desconto: emTexto(base?.desconto), vencimento: base?.vencimento ?? hojeISO(), parcelas: '1', obs: base?.obs ?? '' },
-    layout: (n) => [n.alunoId, n.descricao, dupla(n.categoria, n.servico), dupla(n.valor, n.desconto), n.vencimento, n.parcelas, n.obs],
+    valores: { alunoId: aid, descricao: base?.descricao ?? '', categoria: base?.categoria ?? 'mensalidade', servico: base?.servico ?? 'presencial', valor: emTexto(base?.valor), desconto: emTexto(base?.desconto), vencimento: base?.vencimento ?? hojeISO(), aulas: base?.aulas ? String(base.aulas) : '', parcelas: '1', obs: base?.obs ?? '' },
+    layout: (n) => [n.alunoId, n.descricao, dupla(n.categoria, n.servico), dupla(n.valor, n.desconto), n.vencimento, n.aulas, n.parcelas, n.obs],
     validar: (v) => {
       const val = numero(v.valor), des = numero(v.desconto), par = v.parcelas === undefined ? 1 : inteiro(v.parcelas || '1', 1, 24);
       if (!v.alunoId) return ['alunoId', 'Selecione o aluno.'];
@@ -151,12 +152,13 @@ async function viewFormReceita({ params }) {
       if (Number.isNaN(des) || (des ?? 0) < 0 || (des ?? 0) > val) return ['desconto', 'O desconto deve ficar entre zero e o valor.'];
       if (!dataOk(v.vencimento)) return ['vencimento', 'Informe uma data válida.'];
       if (Number.isNaN(par)) return ['parcelas', 'Use de 1 a 24.'];
+      if (Number.isNaN(inteiro(v.aulas, 1, 500))) return ['aulas', 'Use de 1 a 500 aulas.'];
       if (base && r2(val - (des ?? 0)) < pago(base)) return ['valor', `O valor líquido não pode ser menor que o já recebido (${moeda(pago(base))}).`];
       return null;
     },
     salvar: async (v) => {
       const val = numero(v.valor), des = numero(v.desconto) ?? 0, n = v.parcelas === undefined ? 1 : inteiro(v.parcelas || '1', 1, 24) ?? 1;
-      const comum = { alunoId: v.alunoId, tipo: 'receita', categoria: v.categoria, servico: v.servico, valor: val, desconto: des, obs: v.obs };
+      const comum = { alunoId: v.alunoId, tipo: 'receita', categoria: v.categoria, servico: v.servico, valor: val, desconto: des, aulas: inteiro(v.aulas, 1, 500), obs: v.obs };
       if (editando) {
         await db.put('financeiro', { ...base, ...comum, descricao: v.descricao, vencimento: v.vencimento, atualizadoEm: agora() });
         toast('Receita salva'); back(voltar); return;
@@ -191,6 +193,8 @@ async function viewReceita({ params }) {
         dado('Atendimento', SERVICOS[r.servico]), dado('Tipo', TIPOS_COB[r.categoria]), dado('Vencimento', fmtData(r.vencimento)), dado('Valor', moeda(r.valor)), r.desconto > 0 && dado('Desconto', `− ${moeda(r.desconto)}`),
         dado('Valor líquido', moeda(liquido(r))), dado('Recebido', moeda(pago(r))), dado('Em aberto', moeda(saldo(r))), r.obs && dado('Observações', r.obs)),
       saldo(r) > 0 && h('a', { class: 'btn primary block grande', href: `#${rotaF(`/receita/${enc(r.id)}/pagar`)}` }, icon('plus', 20), `Registrar pagamento`),
+      saldo(r) > 0 && a && digitos(a.telefone).length >= 10 && h('a', { class: 'btn block', href: `${linkWhats(a.telefone)}?text=${encodeURIComponent(`Olá, ${a.nome.split(' ')[0]}! Tudo bem? Passando para lembrar do pagamento “${r.descricao}”, no valor de ${moeda(saldo(r))}, ${r.vencimento < hojeISO() ? 'que venceu' : 'com vencimento'} em ${fmtData(r.vencimento)}. Qualquer dúvida, estou à disposição!`)}`, target: '_blank', rel: 'noopener' }, icon('chat', 18), 'Cobrar pelo WhatsApp'),
+      saldo(r) > 0 && a && digitos(a.telefone).length >= 10 && h('p', { class: 'nota', style: 'margin:-6px 0 8px' }, 'Abre o WhatsApp com a mensagem pronta; você decide se envia. O app não envia nada sozinho.'),
       h('h3', { class: 'sec' }, `Pagamentos · ${pg.length}`),
       pg.length ? h('div', { class: 'grupo' }, ...pg.map((p) => h('div', { class: 'row' }, h('a', { class: 'row-main', href: `#${rotaF(`/receita/${enc(r.id)}/pagamento/${enc(p.id)}`)}`, style: 'text-decoration:none;color:inherit' },
         h('div', { class: 'row-title' }, moeda(p.valor)), h('div', { class: 'row-sub' }, `${fmtData(p.data)} · ${FORMAS[p.forma]}${p.data < r.vencimento ? ' · antecipado' : ''}${p.obs ? ` · ${p.obs}` : ''}`)),
@@ -250,10 +254,13 @@ async function viewAluno({ params }) {
   if (!a) return alunoAusente();
   const lan = (await db.porIndice('financeiro', 'alunoId', a.id)).filter((l) => l.tipo === 'receita').sort((x, y) => y.vencimento.localeCompare(x.vencimento));
   const R = resumo(lan, '', '');
+  const pacotes = lan.filter((r) => r.aulas > 0), contratadas = pacotes.reduce((t, r) => t + r.aulas, 0);
+  const desde = pacotes.map((r) => r.vencimento).sort()[0], usadas = desde ? (await db.porIndice('agenda', 'alunoId', a.id)).filter((x) => x.status === 'realizado' && x.data >= desde).length : 0;
   return {
     title: 'Financeiro', back: '/alunos', tab: 'alunos',
     content: h('div', { class: 'page' }, ...topoAluno(a, 'financeiro'),
       h('div', { class: 'metricas' }, metrica('Total cobrado', moeda(R.faturado)), metrica('Recebido', moeda(R.recebido), 'ok'), metrica('Em aberto', moeda(R.pendente)), metrica('Atrasado', moeda(R.atrasado), R.atrasado > 0 ? 'neg' : '')),
+      contratadas > 0 && h('div', { class: 'cartao' }, h('div', { class: 'row-title' }, 'Pacote de aulas'), h('div', { class: 'row-sub', style: 'white-space:normal' }, `${usadas} de ${contratadas} aulas realizadas · saldo ${Math.max(0, contratadas - usadas)} (conta os atendimentos marcados como “Presente” na agenda desde o primeiro pacote, ${fmtData(desde)})`)),
       h('div', { class: 'barra' }, h('a', { class: 'btn primary', href: `#${rotaF(`/receita/nova/${enc(a.id)}`)}` }, icon('plus', 18), 'Receita'), h('a', { class: 'btn', href: `#/relatorios/${enc(a.id)}` }, icon('file', 18), 'Relatórios')),
       h('h3', { class: 'sec' }, `Histórico · ${lan.length}`),
       lan.length ? h('div', { class: 'grupo' }, ...lan.map((r) => linhaReceita(r, new Map([[a.id, a.nome]])))) : h('div', { class: 'cartao vazio-card' }, h('p', null, 'Nenhuma cobrança deste aluno.'))),

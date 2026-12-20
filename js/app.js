@@ -15,10 +15,12 @@ import * as historico from './modules/historico.js';
 import * as evolucao from './modules/evolucao.js';
 import * as financeiro from './modules/financeiro.js';
 import * as relatorios from './modules/relatorios.js';
+import * as agenda from './modules/agenda.js';
+import * as atencao from './modules/atencao.js';
 import { iniciarBloqueio } from './core/seguranca.js';
 
 // Nova funcionalidade: crie js/modules/<nome>.js (com register()) e acrescente-o aqui.
-[dashboard, alunos, consentimento, anamnese, avaliacoes, midia, periodizacao, ciclos, treino, historico, evolucao, financeiro, relatorios, ajustes].forEach((m) => m.register());
+[dashboard, alunos, consentimento, anamnese, avaliacoes, midia, periodizacao, ciclos, treino, historico, evolucao, agenda, atencao, financeiro, relatorios, ajustes].forEach((m) => m.register());
 
 iniciarBloqueio().catch(console.error).finally(() => start().catch(console.error)); // PIN (se ativado) antes de mostrar qualquer dado
 protegerArmazenamento(); // pede ao sistema para não apagar os dados (melhor esforço)
