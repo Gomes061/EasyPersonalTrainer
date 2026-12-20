@@ -1,7 +1,7 @@
 /* Cartão "Atenção" do Início: agenda de hoje, alunos parados, reavaliações e cobranças atrasadas. */
 import { db } from '../core/db.js';
 import { registry } from '../core/registry.js';
-import { h, hojeISO } from '../core/ui.js';
+import { h, icon, hojeISO } from '../core/ui.js';
 import { enc, rotaAluno } from '../core/forms.js';
 import { addDias } from './agenda.js';
 import { receitas, emAtraso, saldo, moeda } from './financeiro.js';
@@ -38,4 +38,13 @@ async function widget() {
   return h('section', { class: 'cartao' }, h('p', { class: 'vazio-titulo', style: 'font-size:17px;text-align:left;margin:0 0 4px' }, 'Atenção'), h('div', { class: 'grupo' }, ...linhas), extra > 0 && h('p', { class: 'nota', style: 'margin:6px 0 0' }, `+ ${extra} outro(s) alerta(s) nas fichas dos alunos.`));
 }
 
-export function register() { registry.addDashboardWidget({ id: 'atencao', order: 8, render: widget }); }
+// Atalhos de uso diário no topo do Início
+async function atalhos() {
+  const it = [['users', 'Novo aluno', '#/alunos/novo'], ['calendar', 'Agendar', '#/agenda/novo'], ['dollar', 'Receita', '#/financeiro/receita/nova'], ['file', 'Relatórios', '#/relatorios']];
+  return h('nav', { class: 'atalhos', 'aria-label': 'Atalhos' }, ...it.map(([ic, rot, href]) => h('a', { class: 'atalho', href }, h('span', { class: 'ic' }, icon(ic, 22)), rot)));
+}
+
+export function register() {
+  registry.addDashboardWidget({ id: 'atalhos', order: 1, render: atalhos });
+  registry.addDashboardWidget({ id: 'atencao', order: 8, render: widget });
+}

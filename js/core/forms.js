@@ -65,8 +65,10 @@ export async function limparRascunhosAluno(id) {
 
 /* ---------- Cabeçalho e abas do perfil ---------- */
 export function abasPerfil(a, ativa) {
-  return h('nav', { class: 'abas', 'aria-label': 'Seções do aluno' },
+  const nav = h('nav', { class: 'abas', 'aria-label': 'Seções do aluno' },
     ...registry.profileTabs().map((t) => h('a', { href: `#${t.path(a.id)}`, dataset: { replace: '' }, 'aria-current': t.id === ativa ? 'page' : null }, t.label)));
+  setTimeout(() => nav.querySelector('[aria-current]')?.scrollIntoView({ inline: 'center', block: 'nearest' }), 60); // mantém a aba atual visível
+  return nav;
 }
 
 export const topoAluno = (a, ativa) => [
