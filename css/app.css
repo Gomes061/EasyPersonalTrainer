@@ -282,3 +282,51 @@ button.row:active { background: var(--linha); }
 .tabela td.vazio-c { color: var(--sec); }
 .tabela.centro td, .tabela.centro th { text-align: center; }
 .tabela.centro :is(th, td):first-child { text-align: left; }
+
+/* ---- Etapa 5: financeiro, relatórios, bloqueio ---- */
+.mes-nav { display: grid; grid-template-columns: 56px 1fr 56px; gap: 8px; align-items: center; margin-bottom: 14px; }
+.mes-nav .btn { min-height: 48px; font-size: 22px; }
+.mes-nome { text-align: center; font-size: 18px; font-weight: 600; }
+.metricas { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+.metrica { padding: 12px; background: var(--card); border-radius: var(--raio); min-width: 0; }
+.metrica:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.metrica .rot { color: var(--sec); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .02em; }
+.metrica .num { margin-top: 2px; font-size: 20px; font-weight: 700; overflow-wrap: anywhere; }
+.metrica .sub { color: var(--sec); font-size: 12px; }
+.metrica.ok .num { color: var(--ok); } .metrica.neg .num { color: var(--danger); } .metrica.alerta .num { color: var(--alerta); }
+.row .dir { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.num-l { font-weight: 600; } .ok-t { color: var(--ok); } .neg-t { color: var(--danger); }
+.hbars { display: grid; gap: 6px; margin: 6px 0; }
+.hbar { display: grid; grid-template-columns: 64px 1fr auto; gap: 8px; align-items: center; font-size: 13px; }
+.hbar .rot { color: var(--sec); } .hbar .val { min-width: 84px; text-align: right; font-variant-numeric: tabular-nums; }
+.hb-trilho { height: 14px; border-radius: 7px; background: rgba(120, 120, 128, .14); overflow: hidden; }
+.hb-trilho i { display: block; height: 100%; border-radius: 7px; background: var(--accent); }
+.hb-trilho i.v { background: var(--ok); } .hb-trilho i.neg { background: var(--danger); }
+.cmp { margin-top: 10px; } .cmp-t { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; } .cmp-t span { color: var(--sec); }
+.cab-sec select { max-width: 55%; min-height: 40px; border: 0; border-radius: 8px; background: var(--card); color: var(--texto); font-size: 14px; }
+.btn.pequeno { min-height: 44px; padding: 0 14px; }
+
+.bloqueio { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; background: var(--bg); text-align: center; }
+.bloqueio h2 { margin: 0; } .bloqueio p { margin: 0; color: var(--sec); }
+.bloqueio input { width: 220px; min-height: 52px; border: 1px solid var(--linha); border-radius: 12px; background: var(--card); color: var(--texto); font-size: 24px; text-align: center; letter-spacing: .3em; }
+.bloqueio .erro { color: var(--danger); min-height: 18px; }
+.folha input[type="text"], .folha input[type="password"] { width: 100%; min-height: 48px; margin: 6px 0 10px; padding: 0 12px; border: 1px solid var(--linha); border-radius: 10px; background: var(--bg); color: var(--texto); font-size: 17px; }
+
+.rel-doc { padding: 14px; background: var(--card); border-radius: var(--raio); }
+.rel-doc h2 { margin: 0 0 4px; font-size: 20px; } .rel-doc h3 { margin: 18px 0 6px; font-size: 15px; }
+.rel-doc .meta-rel { color: var(--sec); font-size: 13px; }
+.rel-doc .tabela-wrap { background: none; margin: 4px 0 10px; }
+.rel-doc .tabela :is(th, td):first-child { background: transparent; }
+.rel-rodape { margin-top: 18px; color: var(--sec); font-size: 11px; }
+@media print {
+  @page { margin: 14mm; }
+  html, body, #app, #view { height: auto !important; overflow: visible !important; position: static !important; background: #fff !important; color: #000 !important; }
+  #topbar, #tabbar, #overlay, #toasts, .no-print { display: none !important; }
+  #app { display: block !important; } .page { max-width: none; padding: 0; }
+  .rel-doc { background: #fff; padding: 0; border-radius: 0; color: #000; }
+  .rel-doc .tabela { white-space: normal; } .rel-doc .tabela-wrap { overflow: visible; }
+  .rel-doc .tabela th, .rel-doc .tabela td { border-bottom: .5px solid #999; color: #000; }
+  .rel-doc h3, .rel-doc table { break-inside: avoid; }
+}
+.barra.tres { flex-wrap: wrap; } .barra.tres > :last-child { flex-basis: 100%; }
+.dupla > * { min-width: 0; } .dupla input[type="date"] { min-width: 0; width: 100%; }
