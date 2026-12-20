@@ -41,6 +41,14 @@ function linhaAluno(a, sub) {
     h('span', { class: 'chev' }, icon('chevron', 20)));
 }
 
+// Linha da lista com botões rápidos (WhatsApp e agendar) sem precisar abrir o perfil
+function comAtalhos(a) {
+  const zap = digitos(a.telefone).length >= 10;
+  return h('div', { class: 'lin' }, linhaAluno(a),
+    zap && h('a', { class: 'qa zap', href: linkWhats(a.telefone), target: '_blank', rel: 'noopener', 'aria-label': `WhatsApp de ${a.nome}` }, icon('chat', 20)),
+    a.status === 'ativo' && h('a', { class: 'qa', href: `#/agenda/novo/${encodeURIComponent(a.id)}`, 'aria-label': `Agendar ${a.nome}` }, icon('calendar', 20)));
+}
+
 const naoEncontrado = () => ({
   title: 'Aluno', back: '/alunos', tab: 'alunos',
   content: h('div', { class: 'page vazio' },
@@ -87,7 +95,7 @@ async function viewLista() {
     const itens = todos.filter((a) => (filtro.status === 'todos' || a.status === filtro.status)
       && (!q || norm(a.nome).includes(q) || (qNum.length >= 3 && digitos(a.telefone).includes(qNum))));
     lista.replaceChildren(itens.length
-      ? h('div', { class: 'grupo' }, ...itens.map((a) => linhaAluno(a)))
+      ? h('div', { class: 'grupo' }, ...itens.map((a) => comAtalhos(a)))
       : h('p', { class: 'vazio' }, 'Nenhum aluno encontrado.'));
     rodape.textContent = itens.length === todos.length ? plural(todos.length) : `${itens.length} de ${plural(todos.length)}`;
   };

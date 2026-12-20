@@ -1,6 +1,6 @@
 // Service worker: deixa o app funcionar offline (cache primeiro).
 // A cada nova entrega: aumente VERSAO e acrescente novos arquivos em ARQUIVOS.
-const VERSAO = 'v7';
+const VERSAO = 'v8';
 const CACHE = `personal-${VERSAO}`;
 const ARQUIVOS = [
   './', 'index.html', 'manifest.webmanifest', 'css/app.css',

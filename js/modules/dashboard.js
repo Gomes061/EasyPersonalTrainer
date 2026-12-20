@@ -1,6 +1,6 @@
 import { registry } from '../core/registry.js';
 import { route } from '../core/router.js';
-import { h } from '../core/ui.js';
+import { h, icon } from '../core/ui.js';
 
 // A tela inicial só monta os cartões que os módulos registraram (registry.addDashboardWidget).
 async function viewDashboard() {
@@ -21,7 +21,22 @@ async function viewDashboard() {
   };
 }
 
+// Botão "+" flutuante: criar qualquer coisa em 2 toques, de qualquer tela
+function botaoFlutuante() {
+  const it = [['users', 'Novo aluno', '#/alunos/novo'], ['calendar', 'Agendar aula', '#/agenda/novo'], ['dollar', 'Nova receita', '#/financeiro/receita/nova'], ['clipboard', 'Nova despesa', '#/financeiro/despesa/nova']];
+  const menu = h('div', { class: 'fab-menu', hidden: true }, ...it.map(([ic, t, href]) => h('a', { href }, icon(ic, 20), t)));
+  const fundo = h('div', { class: 'fab-fundo', hidden: true });
+  const btn = h('button', { class: 'fab', type: 'button', 'aria-label': 'Criar novo', 'aria-expanded': 'false' }, icon('plus', 28));
+  const alterna = (v) => { menu.hidden = fundo.hidden = !v; btn.setAttribute('aria-expanded', String(v)); btn.classList.toggle('aberto', v); };
+  btn.onclick = () => alterna(menu.hidden);
+  fundo.onclick = () => alterna(false);
+  menu.onclick = () => alterna(false);
+  addEventListener('hashchange', () => alterna(false));
+  document.getElementById('app').append(fundo, menu, btn);
+}
+
 export function register() {
+  botaoFlutuante();
   route('/', viewDashboard);
   registry.addTab({ id: 'inicio', label: 'Início', icon: 'home', path: '/', order: 10 });
 }

@@ -40,8 +40,9 @@ async function widget() {
 
 // Atalhos de uso diário no topo do Início
 async function atalhos() {
-  const it = [['users', 'Novo aluno', '#/alunos/novo'], ['calendar', 'Agendar', '#/agenda/novo'], ['dollar', 'Receita', '#/financeiro/receita/nova'], ['file', 'Relatórios', '#/relatorios']];
-  return h('nav', { class: 'atalhos', 'aria-label': 'Atalhos' }, ...it.map(([ic, rot, href]) => h('a', { class: 'atalho', href }, h('span', { class: 'ic' }, icon(ic, 22)), rot)));
+  const it = [['plus', 'Novo aluno', '#/alunos/novo', 'c1'], ['calendar', 'Agendar', '#/agenda/novo', 'c2'], ['dollar', 'Receita', '#/financeiro/receita/nova', 'c3'], ['clipboard', 'Despesa', '#/financeiro/despesa/nova', 'c4'],
+    ['users', 'Alunos', '#/alunos', 'c5'], ['clock', 'Agenda', '#/agenda', 'c2'], ['file', 'Relatórios', '#/relatorios', 'c6'], ['settings', 'Ajustes', '#/ajustes', 'c7']];
+  return h('nav', { class: 'atalhos', 'aria-label': 'Atalhos' }, ...it.map(([ic, rot, href, c]) => h('a', { class: `atalho ${c}`, href }, h('span', { class: 'ic' }, icon(ic, 22)), rot)));
 }
 
 export function register() {
